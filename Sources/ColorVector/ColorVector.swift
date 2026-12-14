@@ -1,17 +1,8 @@
-//
-//  ColorVector.swift
-//  ColorVector
-//
-//  Created by 秋星桥 on 2024/7/3.
-//
-
-import Foundation
-
 public struct ColorVector: Codable, Equatable, Hashable, Sendable {
     public var v: SIMD4<Double>
-    public var opacity: Double {
-        v.w
-    }
+    public var space: Space
+
+    public var opacity: Double { v.w }
 
     public enum Space: String, Codable, Equatable, Hashable, CaseIterable, Sendable {
         case rgb
@@ -19,8 +10,6 @@ public struct ColorVector: Codable, Equatable, Hashable, Sendable {
         case lab
         case xyz
     }
-
-    public var space: Space
 
     public init(v: SIMD4<Double> = .init(0, 0, 0, 0), space: Space = .rgb) {
         self.v = v
@@ -32,21 +21,29 @@ public struct ColorVector: Codable, Equatable, Hashable, Sendable {
     }
 }
 
-/*
+public extension ColorVector {
+    var rgbo: (r: Double, g: Double, b: Double, o: Double) { components(in: .rgb) }
+    var rgba: (r: Double, g: Double, b: Double, a: Double) { components(in: .rgb) }
+    var rgb: (r: Double, g: Double, b: Double) { channels(in: .rgb) }
 
- // from https://aloso.github.io/colo/color_spaces.html
- rgb            red, green, blue                        0 to 255
- lab            CIELAB (lightness, a, b)                lightness: 0 to 100
- lch            CIELCh (luminance, chroma, hue)         luminance: 0 to 100, chroma: 0 to 100, hue: 0 to 360
- xyz            CIE XYZ (x, lightness, z)               lightness: 0 to 100
+    var labo: (l: Double, a: Double, b: Double, o: Double) { components(in: .lab) }
+    var lab: (l: Double, a: Double, b: Double) { channels(in: .lab) }
 
- // for your ref
- cmy            cyan, magenta, yellow                   0 to 1
- cmyk           cyan, magenta, yellow, key              0 to 1
- hsl            hue, saturation, light                  hue: 0 to 360, saturation: 0 to 1, light: 0 to 1
- hsv            hue, saturation, value                  hue: 0 to 360, saturation: 0 to 1, value: 0 to 1
- luv            CIELUV (luminance, u, v)                luminance: 0 to 100, u: -134 to 220, v: -140 to 122
- yxy            CIE Yxy (lightness, x, y)               lightness: 0 to 100
- gry            Grayscale (light)                       light: 0 to 1
+    var lcho: (l: Double, c: Double, h: Double, o: Double) { components(in: .lch) }
+    var lcha: (l: Double, c: Double, h: Double, a: Double) { components(in: .lch) }
+    var lch: (l: Double, c: Double, h: Double) { channels(in: .lch) }
 
- */
+    var xyzo: (x: Double, y: Double, z: Double, o: Double) { components(in: .xyz) }
+    var xyza: (x: Double, y: Double, z: Double, a: Double) { components(in: .xyz) }
+    var xyz: (x: Double, y: Double, z: Double) { channels(in: .xyz) }
+
+    private func components(in space: Space) -> (Double, Double, Double, Double) {
+        let vector = color(in: space).v
+        return (vector.x, vector.y, vector.z, vector.w)
+    }
+
+    private func channels(in space: Space) -> (Double, Double, Double) {
+        let vector = color(in: space).v
+        return (vector.x, vector.y, vector.z)
+    }
+}
